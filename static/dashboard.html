@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GroupBuy Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        
+        .header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-badge {
+            background: #f1f5f9;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .logout-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #64748b;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+        
+        .logout-btn:hover {
+            border-color: #cbd5e1;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+        
+        .container {
+            max-width: 1280px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+        
+        .welcome-card {
+            margin-bottom: 40px;
+        }
+        
+        .welcome-card h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+            letter-spacing: -0.025em;
+        }
+        
+        .welcome-card p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+        
+        .tabs {
+            display: inline-flex;
+            background: white;
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        
+        .tab-button {
+            padding: 10px 24px;
+            background: transparent;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        
+        .tab-button:hover {
+            color: #0f172a;
+        }
+        
+        .tab-button.active {
+            background: #f8fafc;
+            color: #0f172a;
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        /* Forms */
+        
+        form {
+            background: white;
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            max-width: 800px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #334155;
+            font-size: 0.9rem;
+        }
+        
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+        
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+        
+        button.primary-btn,
+        button[type="submit"] {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+        }
+        
+        button.primary-btn:hover,
+        button[type="submit"]:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+            background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        /* Deals Grid */
+        
+        .deals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+        }
+        
+        .deal-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .deal-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: #cbd5e1;
+        }
+        
+        .deal-card h3 {
+            color: #0f172a;
+            margin-bottom: 8px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        
+        .deal-card p {
+            color: #64748b;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        
+        .deal-card .price {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 16px 0;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        
+        .deal-card .price span {
+            font-size: 1rem;
+            color: #94a3b8;
+            text-decoration: line-through;
+            font-weight: 500;
+        }
+        
+        .progress-container {
+            margin: 16px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5 0%, #ec4899 100%);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 9999px;
+        }
+        
+        .progress-text {
+            font-size: 0.85rem;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .status-threshold {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+        
+        .status-settled {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-expired {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .deal-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .deal-id {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-family: monospace;
+        }
+        
+        .action-btn {
+            width: 100%;
+            margin-top: 16px;
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+        /* Analytics Stats */
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 4px;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-card .label {
+            color: #64748b;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        
+        .message {
+            padding: 16px;
+            border-radius: 12px;
+            margin: 16px 0;
+            font-weight: 500;
+        }
+        /* Wallet Card */
+        
+        .wallet-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 28px 32px;
+            border-radius: 20px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .wallet-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        
+        .wallet-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .wallet-icon {
+            font-size: 1.5rem;
+        }
+        
+        .wallet-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.9;
+        }
+        
+        .wallet-balance {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+        
+        .wallet-address {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .message-box {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .message-box.success {
+            display: block;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+        
+        .message-box.error {
+            display: block;
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            border: 1px solid #f87171;
+        }
+        /* Settlement Badge */
+        
+        .settled-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .settled-badge::before {
+            content: '✓';
+        }
+        
+        .message.success {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .message.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">🛒 GroupBuy</div>
+            <div class="user-info">
+                <div class="user-badge" id="user-badge">Loading...</div>
+                <button class="logout-btn" onclick="logout()">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h2 id="welcome-message">Welcome!</h2>
+            <p id="welcome-desc">Manage your deals and purchases</p>
+        </div>
+
+        <div id="vendor-view" class="hidden">
+            <div class="tabs">
+                <button class="tab-button active" onclick="showTab('create')">Create Deal</button>
+                <button class="tab-button" onclick="showTab('my-deals')">My Deals</button>
+                <button class="tab-button" onclick="showTab('analytics')">Analytics</button>
+            </div>
+
+            <div id="create-tab" class="tab-content active">
+                <form id="vendor-form">
+                    <h3 style="margin-bottom: 24px; font-size: 1.25rem; color: #0f172a;">Create New Deal</h3>
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" id="product-name" required placeholder="e.g. iPhone 15 Pro">
+                    </div>
+                    <div class="form-group">
+                        <label>Product Description</label>
+                        <textarea id="product-description" rows="3" placeholder="Describe the product features and benefits"></textarea>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label>Original Price ($)</label>
+                            <input type="number" id="original-price" required step="0.01" min="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Discounted Price ($)</label>
+                            <input type="number" id="discounted-price" required step="0.01" min="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label>Threshold (Participants)</label>
+                            <input type="number" id="threshold" required min="1" value="5">
+                        </div>
+                        <div class="form-group">
+                            <label>Expires In (Hours)</label>
+                            <input type="number" id="expires-hours" min="1" value="24">
+                        </div>
+                    </div>
+                    <button type="submit" style="width: 100%;">Launch Deal</button>
+                </form>
+                <div id="vendor-message"></div>
+            </div>
+
+            <div id="my-deals-tab" class="tab-content">
+                <h2 style="margin-bottom: 24px; font-size: 1.5rem;">Active Listings</h2>
+                <div id="vendor-deals" class="deals-grid"></div>
+            </div>
+
+            <div id="analytics-tab" class="tab-content">
+                <h2 style="margin-bottom: 24px; font-size: 1.5rem;">Performance Overview</h2>
+                <div class="stats" id="vendor-stats"></div>
+                <div id="analytics-content"></div>
+            </div>
+        </div>
+
+        <div id="user-view" class="hidden">
+            <!-- Wallet Balance Card -->
+            <div class="wallet-card">
+                <div class="wallet-header">
+                    <span class="wallet-icon">💰</span>
+                    <span class="wallet-label">Wallet Balance</span>
+                </div>
+                <div class="wallet-balance">$<span id="wallet-balance">1000.00</span></div>
+                <div class="wallet-address" id="wallet-address-display">Loading...</div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-button active" onclick="showTab('browse')">Browse Deals</button>
+                <button class="tab-button" onclick="showTab('my-intents')">My Orders</button>
+            </div>
+
+            <div id="browse-tab" class="tab-content active">
+                <h2 style="margin-bottom: 24px; font-size: 1.5rem;">Trending Deals</h2>
+                <div id="user-deals-message" class="message-box"></div>
+                <div id="user-deals" class="deals-grid"></div>
+            </div>
+
+            <div id="my-intents-tab" class="tab-content">
+                <h2 style="margin-bottom: 24px; font-size: 1.5rem;">My Commitments</h2>
+                <div id="user-intents"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+        let refreshInterval;
+        let currentUser = {};
+
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('userToken');
+            if (!token) {
+                window.location.href = '/';
+                return false;
+            }
+
+            currentUser = {
+                email: localStorage.getItem('userEmail'),
+                name: localStorage.getItem('userName'),
+                wallet: localStorage.getItem('userWallet'),
+                role: localStorage.getItem('userRole') || 'user'
+            };
+
+            updateUI();
+            return true;
+        }
+
+        function updateUI() {
+            document.getElementById('user-badge').textContent = `${currentUser.name} • ${currentUser.role.toUpperCase()}`;
+            document.getElementById('welcome-message').textContent = `Hello, ${currentUser.name.split(' ')[0]}!`;
+
+            if (currentUser.role === 'vendor') {
+                document.getElementById('vendor-view').classList.remove('hidden');
+                document.getElementById('user-view').classList.add('hidden');
+                document.getElementById('welcome-desc').textContent = 'Track your sales and manage inventory.';
+                loadVendorDeals();
+            } else {
+                document.getElementById('vendor-view').classList.add('hidden');
+                document.getElementById('user-view').classList.remove('hidden');
+                document.getElementById('welcome-desc').textContent = 'Discover amazing group discounts today.';
+                loadUserDeals();
+                loadWalletBalance();
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+
+        function showTab(tab) {
+            const role = currentUser.role;
+            const tabs = role === 'vendor' ? ['create', 'my-deals', 'analytics'] : ['browse', 'my-intents'];
+
+            tabs.forEach(t => {
+                const tabEl = document.getElementById(`${t}-tab`);
+                const btn = document.querySelector(`.tab-button[onclick="showTab('${t}')"]`);
+                if (tabEl) tabEl.classList.toggle('active', t === tab);
+                if (btn) btn.classList.toggle('active', t === tab);
+            });
+
+            if (tab === 'my-deals') loadVendorDeals();
+            if (tab === 'browse') loadUserDeals();
+            if (tab === 'my-intents') loadUserIntents();
+            if (tab === 'analytics') loadAnalytics();
+        }
+
+        function showMessage(elementId, message, type = 'success') {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.innerHTML = `<div class="message ${type}">${message}</div>`;
+                setTimeout(() => {
+                    element.innerHTML = '';
+                }, 5000);
+            } else {
+                // If element doesn't exist, show alert
+                alert(message);
+            }
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'active': '<span class="status-badge status-active">Active</span>',
+                'threshold_met': '<span class="status-badge status-threshold">Threshold Met</span>',
+                'settled': '<span class="status-badge status-settled">Settled</span>',
+                'expired': '<span class="status-badge status-expired">Expired</span>'
+            };
+            return badges[status] || '';
+        }
+
+        function formatProgress(current, threshold) {
+            const percentage = Math.min((current / threshold) * 100, 100);
+            return `
+                <div class="progress-container">
+                    <div class="progress-text">
+                        <span>${current} joined</span>
+                        <span>${threshold} needed</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percentage}%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Vendor Functions
+        document.getElementById('vendor-form').addEventListener('submit', async(e) => {
+            e.preventDefault();
+
+            const vendorAddress = getVendorAddress();
+            const data = {
+                vendor_address: vendorAddress,
+                vendor_name: currentUser.name,
+                product_name: document.getElementById('product-name').value,
+                product_description: document.getElementById('product-description').value,
+                original_price: parseFloat(document.getElementById('original-price').value),
+                discounted_price: parseFloat(document.getElementById('discounted-price').value),
+                threshold: parseInt(document.getElementById('threshold').value),
+                expires_in_hours: parseInt(document.getElementById('expires-hours').value) || 24
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/vendors/deals`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage('vendor-message', `Deal created successfully!`, 'success');
+                    document.getElementById('vendor-form').reset();
+                    loadVendorDeals();
+                } else {
+                    showMessage('vendor-message', `Error: ${result.detail}`, 'error');
+                }
+            } catch (error) {
+                showMessage('vendor-message', `Error: ${error.message}`, 'error');
+            }
+        });
+
+        function getVendorAddress() {
+            let vendorAddress = localStorage.getItem('vendorAddress');
+            if (!vendorAddress) {
+                vendorAddress = currentUser.wallet || '0x' + Math.random().toString(16).substr(2, 40);
+                localStorage.setItem('vendorAddress', vendorAddress);
+            }
+            return vendorAddress;
+        }
+
+        function getUserAddress() {
+            // Stable user address tied to user's email for consistent lookups
+            const userKey = `userAddress_${currentUser.email}`;
+            let userAddress = localStorage.getItem(userKey);
+            if (!userAddress) {
+                userAddress = currentUser.wallet || '0x' + Math.random().toString(16).substr(2, 40);
+                localStorage.setItem(userKey, userAddress);
+            }
+            return userAddress;
+        }
+
+        async function loadWalletBalance() {
+            const userAddress = getUserAddress();
+            try {
+                const response = await fetch(`${API_BASE}/users/wallet/${encodeURIComponent(userAddress)}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('wallet-balance').textContent = data.balance.toFixed(2);
+                    document.getElementById('wallet-address-display').textContent =
+                        userAddress.substring(0, 10) + '...' + userAddress.substring(userAddress.length - 6);
+                }
+            } catch (error) {
+                console.error('Error loading wallet balance:', error);
+            }
+        }
+
+        function showMessage(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            if (container) {
+                container.textContent = message;
+                container.className = `message-box ${type}`;
+                setTimeout(() => {
+                    container.className = 'message-box';
+                }, 5000);
+            }
+        }
+
+        async function loadVendorDeals() {
+            const vendorAddress = getVendorAddress();
+
+            try {
+                // Add cache-busting timestamp to prevent browser caching
+                const response = await fetch(`${API_BASE}/vendors/deals?vendor_address=${encodeURIComponent(vendorAddress)}&_t=${Date.now()}`, {
+                    cache: 'no-cache',
+                    headers: {
+                        'Cache-Control': 'no-cache'
+                    }
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    if (result.deals && result.deals.length > 0) {
+                        document.getElementById('vendor-deals').innerHTML = result.deals.map(deal => `
+                            <div class="deal-card">
+                                <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:12px;">
+                                    ${getStatusBadge(deal.status)}
+                                </div>
+                                <h3>${deal.product_name}</h3>
+                                <p>${deal.product_description || 'No description provided.'}</p>
+                                <div class="price">$${deal.discounted_price.toFixed(2)} <span>$${deal.original_price.toFixed(2)}</span></div>
+                                ${formatProgress(deal.current_count || 0, deal.threshold)}
+                                <div class="deal-footer">
+                                    <span class="deal-id">ID: ${deal.id.substring(0,8)}...</span>
+                                    <span style="font-size:0.85rem; color:#64748b; font-weight:500;">${deal.current_count || 0} Commits</span>
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        document.getElementById('vendor-deals').innerHTML = '<p class="loading">No active deals. Launch one now!</p>';
+                    }
+                } else {
+                    document.getElementById('vendor-deals').innerHTML = `<p class="loading">Failed to load deals</p>`;
+                }
+            } catch (error) {
+                console.error('Error loading vendor deals:', error);
+                document.getElementById('vendor-deals').innerHTML = `<p class="loading">Connection error</p>`;
+            }
+        }
+
+        async function loadAnalytics() {
+            const vendorAddress = getVendorAddress();
+
+            try {
+                const response = await fetch(`${API_BASE}/vendors/deals?vendor_address=${encodeURIComponent(vendorAddress)}`);
+                const result = await response.json();
+
+                if (response.ok && result.deals) {
+                    const deals = result.deals;
+                    const totalDeals = deals.length;
+                    const activeDeals = deals.filter(d => d.status === 'active').length;
+                    const settledDeals = deals.filter(d => d.status === 'settled').length;
+                    const totalCommitted = deals.reduce((sum, d) => sum + (d.current_count || 0), 0);
+                    const totalRevenue = deals
+                        .filter(d => d.status === 'settled')
+                        .reduce((sum, d) => sum + (d.discounted_price * d.current_count || 0), 0);
+
+                    document.getElementById('vendor-stats').innerHTML = `
+                        <div class="stat-card">
+                            <div class="value">${totalDeals}</div>
+                            <div class="label">Total Deals Launched</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="value">${activeDeals}</div>
+                            <div class="label">Currently Active</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="value">${totalCommitted}</div>
+                            <div class="label">Total Participants</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="value">$${totalRevenue.toFixed(2)}</div>
+                            <div class="label">Total Revenue (Settled)</div>
+                        </div>
+                    `;
+
+                    if (deals.length > 0) {
+                        let analyticsHTML = '<h3 style="margin: 40px 0 24px 0; font-size: 1.25rem; color: #0f172a;">Detailed Breakdown</h3><div class="deals-grid">';
+                        deals.forEach(deal => {
+                            analyticsHTML += `
+                                <div class="deal-card">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                                        ${getStatusBadge(deal.status)}
+                                    </div>
+                                    <h3>${deal.product_name}</h3>
+                                    <div class="price" style="font-size:1.5rem;">$${deal.discounted_price.toFixed(2)}</div>
+                                    ${formatProgress(deal.current_count, deal.threshold)}
+                                    <div class="deal-footer">
+                                        <span class="deal-id">Revenue: $${(deal.discounted_price * deal.current_count).toFixed(2)}</span>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        analyticsHTML += '</div>';
+                        document.getElementById('analytics-content').innerHTML = analyticsHTML;
+                    } else {
+                        document.getElementById('analytics-content').innerHTML = '<p class="loading">No data available</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        // User Functions
+        async function loadUserDeals() {
+            try {
+                // Add cache-busting timestamp to prevent browser caching
+                const response = await fetch(`${API_BASE}/users/deals?_t=${Date.now()}`, {
+                    cache: 'no-cache',
+                    headers: {
+                        'Cache-Control': 'no-cache'
+                    }
+                });
+                const result = await response.json();
+
+                if (response.ok && result.length > 0) {
+                    // Get user's existing intents to check which deals they've joined
+                    const userAddress = getUserAddress();
+                    let userIntents = [];
+                    try {
+                        const intentsResponse = await fetch(`${API_BASE}/users/intents?user_address=${encodeURIComponent(userAddress)}`);
+                        if (intentsResponse.ok) {
+                            userIntents = await intentsResponse.json();
+                        }
+                    } catch (e) {
+                        console.error('Error loading intents:', e);
+                    }
+
+                    const joinedDealIds = new Set(userIntents.map(i => i.deal_id));
+
+                    document.getElementById('user-deals').innerHTML = result.map(deal => {
+                                const hasJoined = joinedDealIds.has(deal.id);
+                                return `
+                        <div class="deal-card">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                                ${getStatusBadge(deal.status)}
+                            </div>
+                            <h3>${deal.product_name}</h3>
+                            <p>${deal.product_description || 'No description available.'}</p>
+                            <div class="price">$${deal.discounted_price.toFixed(2)} <span>$${deal.original_price.toFixed(2)}</span></div>
+                            ${formatProgress(deal.current_count || 0, deal.threshold)}
+                            ${hasJoined 
+                                ? '<button class="action-btn" style="background: #64748b; cursor: not-allowed;" disabled>Already Joined</button>'
+                                : `<button class="action-btn" onclick="joinDeal('${deal.id}')">Join Group Buy</button>`
+                            }
+                        </div>
+                    `;
+                    }).join('');
+                } else {
+                    document.getElementById('user-deals').innerHTML = '<p class="loading">No active deals available right now.</p>';
+                }
+            } catch (error) {
+                document.getElementById('user-deals').innerHTML = `<p class="loading">Connection error</p>`;
+            }
+        }
+
+        async function joinDeal(dealId) {
+            // Disable button immediately to prevent double-clicks
+            const button = event.target;
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Joining...';
+            button.style.opacity = '0.6';
+
+            const quantity = prompt('How many units would you like to buy?', '1');
+            if (!quantity || isNaN(quantity) || parseInt(quantity) <= 0) {
+                button.disabled = false;
+                button.textContent = originalText;
+                button.style.opacity = '1';
+                return;
+            }
+
+            const data = {
+                deal_id: dealId,
+                user_address: getUserAddress(),
+                user_name: currentUser.name,
+                user_email: currentUser.email,
+                quantity: parseInt(quantity)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/users/intents`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Show success message
+                    showMessage('user-deals-message', `✅ Success! You've joined the group buy for ${quantity} unit(s). Payment will be processed when threshold is met!`, 'success');
+                    
+                    // Immediately refresh deals, intents, and wallet balance
+                    setTimeout(() => {
+                        loadUserDeals();
+                        loadUserIntents();
+                        loadWalletBalance(); // Refresh wallet balance after joining
+                    }, 500);
+                } else {
+                    alert(`Error: ${result.detail || 'Failed to join deal'}`);
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    button.style.opacity = '1';
+                }
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+                button.disabled = false;
+                button.textContent = originalText;
+                button.style.opacity = '1';
+            }
+        }
+
+        async function loadUserIntents() {
+            const userAddress = getUserAddress();
+
+            try {
+                const response = await fetch(`${API_BASE}/users/intents?user_address=${encodeURIComponent(userAddress)}`);
+                const result = await response.json();
+
+                if (response.ok && result.length > 0) {
+                    document.getElementById('user-intents').innerHTML = '<div class="deals-grid">' + result.map(intent => {
+                        const isSettled = intent.status === 'settled';
+                        const statusClass = isSettled ? 'settled' : (intent.status === 'committed' ? 'active' : 'expired');
+                        const statusText = isSettled ? 'PAID ✓' : intent.status.toUpperCase();
+                        return `
+                        <div class="deal-card" style="${isSettled ? 'border: 2px solid #10b981;' : ''}">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                                <span class="status-badge status-${statusClass}">${statusText}</span>
+                                ${isSettled ? '<span class="settled-badge">Settled</span>' : ''}
+                            </div>
+                            <h3>Order #${intent.id.substring(0, 6)}</h3>
+                            <div class="price" style="margin-top:16px;">$${intent.amount.toFixed(2)}</div>
+                            <p style="margin:0; color:#64748b;">Quantity: ${intent.quantity}</p>
+                            ${isSettled ? '<p style="margin-top:8px; color:#10b981; font-weight:600;">💸 Amount deducted from wallet</p>' : '<p style="margin-top:8px; color:#f59e0b; font-weight:500;">⏳ Waiting for threshold...</p>'}
+                            <div class="deal-footer">
+                                <span class="deal-id">Deal ID: ${intent.deal_id.substring(0,8)}...</span>
+                            </div>
+                        </div>
+                    `;
+                    }).join('') + '</div>';
+                } else {
+                    document.getElementById('user-intents').innerHTML = '<p class="loading">You haven\'t joined any deals yet.</p>';
+                }
+            } catch (error) {
+                document.getElementById('user-intents').innerHTML = `<p class="loading">Connection error</p>`;
+            }
+        }
+
+        // Auto-refresh
+        function startAutoRefresh() {
+            if (refreshInterval) clearInterval(refreshInterval);
+
+            refreshInterval = setInterval(() => {
+                if (currentUser.role === 'vendor') {
+                    const activeTab = document.querySelector('#vendor-view .tab-content.active');
+                    if (activeTab) {
+                        if (activeTab.id === 'my-deals-tab') {
+                            loadVendorDeals();
+                        } else if (activeTab.id === 'analytics-tab') {
+                            loadAnalytics();
+                        }
+                    }
+                } else {
+                    const activeTab = document.querySelector('#user-view .tab-content.active');
+                    if (activeTab) {
+                        if (activeTab.id === 'browse-tab') {
+                            loadUserDeals();
+                        } else if (activeTab.id === 'my-intents-tab') {
+                            loadUserIntents();
+                        }
+                    }
+                }
+            }, 2000); // Refresh every 2 seconds
+        }
+        
+        // Force refresh function for manual updates
+        function forceRefresh() {
+            if (currentUser.role === 'vendor') {
+                loadVendorDeals();
+                loadAnalytics();
+            } else {
+                loadUserDeals();
+                loadUserIntents();
+                loadWalletBalance();
+            }
+        }
+
+        // Initialize
+        if (checkAuth()) {
+            startAutoRefresh();
+        }
+    </script>
+</body>
+
+</html>
