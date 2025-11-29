@@ -466,6 +466,34 @@
             text-transform: uppercase;
             letter-spacing: 0.1em;
             opacity: 0.9;
+            flex: 1;
+        }
+        
+        .wallet-connect-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .wallet-connect-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .wallet-connect-btn.connected {
+            background: rgba(16, 185, 129, 0.3);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+        
+        .vendor-wallet {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 10px 40px rgba(245, 158, 11, 0.3);
         }
         
         .wallet-balance {
@@ -563,6 +591,19 @@
         </div>
 
         <div id="vendor-view" class="hidden">
+            <!-- Vendor Wallet Card -->
+            <div class="wallet-card vendor-wallet">
+                <div class="wallet-header">
+                    <span class="wallet-icon">🏪</span>
+                    <span class="wallet-label">Vendor Wallet</span>
+                    <button class="wallet-connect-btn" onclick="connectWalletDashboard()" id="vendor-wallet-btn">
+                        🔗 Connect Wallet
+                    </button>
+                </div>
+                <div class="wallet-balance">$<span id="vendor-balance">0.00</span></div>
+                <div class="wallet-address" id="vendor-wallet-display">Loading...</div>
+            </div>
+            
             <div class="tabs">
                 <button class="tab-button active" onclick="showTab('create')">Create Deal</button>
                 <button class="tab-button" onclick="showTab('my-deals')">My Deals</button>
@@ -623,6 +664,9 @@
                 <div class="wallet-header">
                     <span class="wallet-icon">💰</span>
                     <span class="wallet-label">Wallet Balance</span>
+                    <button class="wallet-connect-btn" onclick="connectWalletDashboard()" id="user-wallet-btn">
+                        🔗 Connect Wallet
+                    </button>
                 </div>
                 <div class="wallet-balance">$<span id="wallet-balance">1000.00</span></div>
                 <div class="wallet-address" id="wallet-address-display">Loading...</div>
@@ -679,6 +723,7 @@
                 document.getElementById('user-view').classList.add('hidden');
                 document.getElementById('welcome-desc').textContent = 'Track your sales and manage inventory.';
                 loadVendorDeals();
+                loadVendorWallet();
             } else {
                 document.getElementById('vendor-view').classList.add('hidden');
                 document.getElementById('user-view').classList.remove('hidden');
@@ -816,9 +861,114 @@
                     document.getElementById('wallet-balance').textContent = data.balance.toFixed(2);
                     document.getElementById('wallet-address-display').textContent =
                         userAddress.substring(0, 10) + '...' + userAddress.substring(userAddress.length - 6);
+                    
+                    // Update button if connected
+                    const btn = document.getElementById('user-wallet-btn');
+                    if (btn && currentUser.wallet) {
+                        btn.textContent = '✓ Connected';
+                        btn.classList.add('connected');
+                    }
                 }
             } catch (error) {
                 console.error('Error loading wallet balance:', error);
+            }
+        }
+        
+        async function loadVendorWallet() {
+            const vendorAddress = getVendorAddress();
+            try {
+                const response = await fetch(`${API_BASE}/users/wallet/${encodeURIComponent(vendorAddress)}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('vendor-balance').textContent = data.balance.toFixed(2);
+                    document.getElementById('vendor-wallet-display').textContent =
+                        vendorAddress.substring(0, 10) + '...' + vendorAddress.substring(vendorAddress.length - 6);
+                    
+                    // Update button if connected
+                    const btn = document.getElementById('vendor-wallet-btn');
+                    if (btn && currentUser.wallet) {
+                        btn.textContent = '✓ Connected';
+                        btn.classList.add('connected');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading vendor wallet:', error);
+            }
+        }
+        
+        async function connectWalletDashboard() {
+            // Check for Petra wallet (Aptos)
+            if (window.aptos) {
+                try {
+                    const response = await window.aptos.connect();
+                    const account = await window.aptos.account();
+                    
+                    // Update localStorage with new wallet
+                    const userKey = `userAddress_${currentUser.email}`;
+                    localStorage.setItem(userKey, account.address);
+                    localStorage.setItem('userWallet', account.address);
+                    currentUser.wallet = account.address;
+                    
+                    // Update UI
+                    if (currentUser.role === 'vendor') {
+                        document.getElementById('vendor-wallet-display').textContent = 
+                            account.address.substring(0, 10) + '...' + account.address.substring(account.address.length - 6);
+                        const btn = document.getElementById('vendor-wallet-btn');
+                        btn.textContent = '✓ Connected';
+                        btn.classList.add('connected');
+                        loadVendorWallet();
+                    } else {
+                        document.getElementById('wallet-address-display').textContent = 
+                            account.address.substring(0, 10) + '...' + account.address.substring(account.address.length - 6);
+                        const btn = document.getElementById('user-wallet-btn');
+                        btn.textContent = '✓ Connected';
+                        btn.classList.add('connected');
+                        loadWalletBalance();
+                    }
+                    
+                    alert('✅ Wallet connected: ' + account.address.substring(0, 10) + '...');
+                } catch (error) {
+                    alert('Failed to connect wallet: ' + error.message);
+                }
+            }
+            // Check for Martian wallet
+            else if (window.martian) {
+                try {
+                    const response = await window.martian.connect();
+                    
+                    const userKey = `userAddress_${currentUser.email}`;
+                    localStorage.setItem(userKey, response.address);
+                    localStorage.setItem('userWallet', response.address);
+                    currentUser.wallet = response.address;
+                    
+                    if (currentUser.role === 'vendor') {
+                        document.getElementById('vendor-wallet-display').textContent = 
+                            response.address.substring(0, 10) + '...' + response.address.substring(response.address.length - 6);
+                        document.getElementById('vendor-wallet-btn').textContent = '✓ Connected';
+                    } else {
+                        document.getElementById('wallet-address-display').textContent = 
+                            response.address.substring(0, 10) + '...' + response.address.substring(response.address.length - 6);
+                        document.getElementById('user-wallet-btn').textContent = '✓ Connected';
+                    }
+                    
+                    alert('✅ Wallet connected: ' + response.address.substring(0, 10) + '...');
+                } catch (error) {
+                    alert('Failed to connect wallet: ' + error.message);
+                }
+            }
+            // No wallet detected
+            else {
+                const installWallet = confirm(
+                    '🔗 No Aptos wallet detected!\n\n' +
+                    'Would you like to install Petra wallet?\n\n' +
+                    'Click OK to open the Petra website, or Cancel to continue with a demo wallet.'
+                );
+                
+                if (installWallet) {
+                    window.open('https://petra.app/', '_blank');
+                } else {
+                    alert('Using demo wallet. For real transactions, please install Petra or Martian wallet.');
+                }
             }
         }
 
@@ -1119,6 +1269,7 @@
             if (currentUser.role === 'vendor') {
                 loadVendorDeals();
                 loadAnalytics();
+                loadVendorWallet();
             } else {
                 loadUserDeals();
                 loadUserIntents();

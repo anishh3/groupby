@@ -195,6 +195,28 @@
             color: #64748b;
         }
 
+        .connect-wallet-btn {
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .connect-wallet-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .connect-wallet-btn.connected {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
         button[type="submit"] {
             width: 100%;
             padding: 16px;
@@ -318,7 +340,13 @@
                 </div>
                 <div class="form-group">
                     <label>Wallet Address</label>
-                    <input type="text" id="signup-wallet" required placeholder="0x...">
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="signup-wallet" required placeholder="0x..." style="flex: 1;">
+                        <button type="button" class="connect-wallet-btn" onclick="connectWallet()">
+                            🔗 Connect
+                        </button>
+                    </div>
+                    <small id="wallet-status" style="color: #64748b; font-size: 0.8rem; margin-top: 6px; display: block;"></small>
                 </div>
                 <div class="form-group">
                     <label>Password</label>
@@ -348,6 +376,86 @@
     <script>
         const API_BASE = 'http://localhost:8000/api/v1';
         let selectedRole = 'user';
+        let connectedWallet = null;
+
+        // Wallet Connection Functions
+        async function connectWallet() {
+            const walletInput = document.getElementById('signup-wallet');
+            const walletStatus = document.getElementById('wallet-status');
+            const connectBtn = document.querySelector('.connect-wallet-btn');
+            
+            // Check for Petra wallet (Aptos)
+            if (window.aptos) {
+                try {
+                    walletStatus.textContent = 'Connecting to Petra...';
+                    walletStatus.style.color = '#f59e0b';
+                    
+                    const response = await window.aptos.connect();
+                    const account = await window.aptos.account();
+                    
+                    connectedWallet = account.address;
+                    walletInput.value = account.address;
+                    walletStatus.textContent = '✓ Connected to Petra Wallet';
+                    walletStatus.style.color = '#10b981';
+                    connectBtn.textContent = '✓ Connected';
+                    connectBtn.classList.add('connected');
+                    
+                    showMessage('Wallet connected successfully!', 'success');
+                } catch (error) {
+                    walletStatus.textContent = 'Connection rejected or failed';
+                    walletStatus.style.color = '#ef4444';
+                }
+            }
+            // Check for Martian wallet
+            else if (window.martian) {
+                try {
+                    walletStatus.textContent = 'Connecting to Martian...';
+                    walletStatus.style.color = '#f59e0b';
+                    
+                    const response = await window.martian.connect();
+                    
+                    connectedWallet = response.address;
+                    walletInput.value = response.address;
+                    walletStatus.textContent = '✓ Connected to Martian Wallet';
+                    walletStatus.style.color = '#10b981';
+                    connectBtn.textContent = '✓ Connected';
+                    connectBtn.classList.add('connected');
+                    
+                    showMessage('Wallet connected successfully!', 'success');
+                } catch (error) {
+                    walletStatus.textContent = 'Connection rejected or failed';
+                    walletStatus.style.color = '#ef4444';
+                }
+            }
+            // Check for any generic Aptos wallet
+            else if (window.pontem) {
+                try {
+                    walletStatus.textContent = 'Connecting to Pontem...';
+                    const response = await window.pontem.connect();
+                    
+                    connectedWallet = response.address;
+                    walletInput.value = response.address;
+                    walletStatus.textContent = '✓ Connected to Pontem Wallet';
+                    walletStatus.style.color = '#10b981';
+                    connectBtn.textContent = '✓ Connected';
+                    connectBtn.classList.add('connected');
+                } catch (error) {
+                    walletStatus.textContent = 'Connection failed';
+                    walletStatus.style.color = '#ef4444';
+                }
+            }
+            // No wallet found - generate a demo address
+            else {
+                const demoAddress = '0x' + Array.from({length: 64}, () => 
+                    Math.floor(Math.random() * 16).toString(16)).join('');
+                walletInput.value = demoAddress;
+                walletStatus.innerHTML = '⚠️ No wallet detected. <a href="https://petra.app/" target="_blank" style="color: #4f46e5;">Install Petra</a> or using demo address.';
+                walletStatus.style.color = '#f59e0b';
+                connectBtn.textContent = '📝 Demo';
+                
+                showMessage('No wallet found. Using demo address. Install Petra wallet for real transactions.', 'error');
+            }
+        }
 
         function showTab(tab) {
             document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
