@@ -1,0 +1,24 @@
+# Copy this to .env file and fill in your credentials
+
+# GroupBuy Backend Configuration
+GROUPBUY_API_BASE=http://localhost:8000/api/v1
+
+# Discord Bot Configuration
+# Get token from: https://discord.com/developers/applications
+DISCORD_BOT_TOKEN=your_discord_bot_token_here
+DISCORD_COMMAND_PREFIX=!
+
+# Twitter/X Crawler Configuration
+# Get credentials from: https://developer.twitter.com/en/portal/dashboard
+# You need: Bearer Token (for read-only access)
+# For replies: API Key, API Secret, Access Token, Access Token Secret
+TWITTER_BEARER_TOKEN=your_twitter_bearer_token_here
+TWITTER_API_KEY=your_twitter_api_key_here
+TWITTER_API_SECRET=your_twitter_api_secret_here
+TWITTER_ACCESS_TOKEN=your_twitter_access_token_here
+TWITTER_ACCESS_TOKEN_SECRET=your_twitter_access_token_secret_here
+
+# Aggregator Settings
+SCAN_INTERVAL_SECONDS=600
+KEYWORD_SIMILARITY_THRESHOLD=0.6
+
